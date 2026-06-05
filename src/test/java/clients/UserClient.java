@@ -32,5 +32,20 @@ public class UserClient {
                 .post(LOGIN);
         return response;
     }
+
+    @Step("Смена данных авторизованного пользователя")
+    public static Response updateUser(UserRequest user, String accessToken) {
+        return given()
+                .header("Authorization", accessToken)
+                .body(user)
+                .patch(USER);
+    }
+
+    @Step("Смена данных НЕавторизованного пользователя")
+    public static Response updateUserWithoutAuth(UserRequest user) {
+        return given()
+                .body(user)
+                .patch(USER);
+    }
 }
 
