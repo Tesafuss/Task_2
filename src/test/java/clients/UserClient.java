@@ -3,7 +3,6 @@ package clients;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import models.UserRequest;
-import models.UserResponse;
 
 import static constants.ApiConfig.*;
 import static io.restassured.RestAssured.given;
@@ -26,8 +25,8 @@ public class UserClient {
     }
 
     @Step("Логин юзера")
-    public static Response loginUser(UserRequest user){
-        Response response =given()
+    public static Response loginUser(UserRequest user) {
+        Response response = given()
                 .body(user)
                 .post(LOGIN);
         return response;

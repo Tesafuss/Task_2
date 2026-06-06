@@ -24,26 +24,12 @@ public class UserCreateTest extends BaseTest {
     private final UserRequest user = new UserRequest(FAKER.internet().emailAddress(), FAKER.internet().password(), FAKER.name().username());
     private String accessToken;
 
-    @Step("Проверить успешное удаление юзера")
-    private void assertDelete(Response response) {
-        response.then().statusCode(SC_ACCEPTED);
-        UserResponse userResponse = response.as(UserResponse.class);
-        assertTrue(userResponse.getSuccess());
-        assertEquals("User successfully removed", userResponse.getMessage());
-    }
-
-    @Step("Проверить успешную регистрацию юзера: статус 200, в ответе есть accessToken и refreshToken")
-    private void assertCreated(Response response) {
-        response.then().statusCode(SC_OK);
-        response.then().assertThat().body("accessToken", notNullValue());
-        response.then().assertThat().body("refreshToken", notNullValue());
-    }
-
-    @Step("Проверить ошибку при создании дубля юзера")
-    private void assertDuplicateError(Response response){
-        response.then().statusCode(SC_FORBIDDEN);
-
-        assertEquals("User already exists", response.as(UserResponse.class).getMessage());
+    @After
+    public void tearDown(){
+        if (accessToken != null) {
+            Response response = UserClient.deleteUser(accessToken);
+            assertDelete(response);
+        }
     }
 
     @Test
@@ -73,11 +59,25 @@ public class UserCreateTest extends BaseTest {
         assertDuplicateError(response);
     }
 
-    @After
-    public void tearDown(){
-        if (accessToken != null) {
-            Response response = UserClient.deleteUser(accessToken);
-            assertDelete(response);
-        }
+    @Step("Проверить успешное удаление юзера")
+    private void assertDelete(Response response) {
+        response.then().statusCode(SC_ACCEPTED);
+        UserResponse userResponse = response.as(UserResponse.class);
+        assertTrue(userResponse.getSuccess());
+        assertEquals("User successfully removed", userResponse.getMessage());
+    }
+
+    @Step("Проверить успешную регистрацию юзера: статус 200, в ответе есть accessToken и refreshToken")
+    private void assertCreated(Response response) {
+        response.then().statusCode(SC_OK);
+        response.then().assertThat().body("accessToken", notNullValue());
+        response.then().assertThat().body("refreshToken", notNullValue());
+    }
+
+    @Step("Проверить ошибку при создании дубля юзера")
+    private void assertDuplicateError(Response response){
+        response.then().statusCode(SC_FORBIDDEN);
+
+        assertEquals("User already exists", response.as(UserResponse.class).getMessage());
     }
 }
