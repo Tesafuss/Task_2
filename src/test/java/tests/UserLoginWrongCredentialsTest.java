@@ -7,7 +7,9 @@ import io.restassured.response.Response;
 import models.UserRequest;
 import models.UserResponse;
 import net.datafaker.Faker;
-import org.junit.*;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
@@ -19,14 +21,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(Parameterized.class)
-public class UserLoginWrongCredentialsTest extends BaseTest{
+public class UserLoginWrongCredentialsTest extends BaseTest {
 
     private static final Faker FAKER = new Faker(new Locale("en"));
 
     private static final String EMAIL = FAKER.internet().emailAddress();
     private static final String PASSWORD = FAKER.internet().password();
 
-    private static final String EXPECTEDTEXT = "email or password are incorrect";
+    private static final String EXPECTED_TEXT = "email or password are incorrect";
 
     private final UserRequest user;
 
@@ -45,7 +47,7 @@ public class UserLoginWrongCredentialsTest extends BaseTest{
     }
 
     @BeforeClass
-    public static void setUpUser(){
+    public static void setUpUser() {
         Response response = UserClient.createUser(
                 new UserRequest(EMAIL, PASSWORD, FAKER.name().username())
         );
@@ -53,7 +55,7 @@ public class UserLoginWrongCredentialsTest extends BaseTest{
     }
 
     @AfterClass
-    public static void tearDown(){
+    public static void tearDown() {
         if (accessToken != null) {
             Response response = UserClient.deleteUser(accessToken);
             assertDelete(response);
@@ -62,16 +64,16 @@ public class UserLoginWrongCredentialsTest extends BaseTest{
 
     @Test
     @Description("Логин с неверным email,  логин с неверным password")
-    public void loginWithWrongCredentials(){
+    public void loginWithWrongCredentials() {
         Response response = UserClient.loginUser(user);
         assertErrorWithWrongCredentials(response);
     }
 
     @Step("Проверить ошибку при логине с неверным password или email")
-    public void assertErrorWithWrongCredentials(Response response){
+    public void assertErrorWithWrongCredentials(Response response) {
         response.then().statusCode(SC_UNAUTHORIZED);
 
-        assertEquals(EXPECTEDTEXT, response.as(UserResponse.class).getMessage());
+        assertEquals(EXPECTED_TEXT, response.as(UserResponse.class).getMessage());
     }
 
     @Step("Проверить успешное удаление юзера")

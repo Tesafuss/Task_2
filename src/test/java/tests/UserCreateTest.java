@@ -25,7 +25,7 @@ public class UserCreateTest extends BaseTest {
     private String accessToken;
 
     @After
-    public void tearDown(){
+    public void tearDown() {
         if (accessToken != null) {
             Response response = UserClient.deleteUser(accessToken);
             assertDelete(response);
@@ -34,7 +34,7 @@ public class UserCreateTest extends BaseTest {
 
     @Test
     @Description("Проверка создания уникального юзера с полным набором данных для регистрации")
-    public void createUniqueUser(){
+    public void createUniqueUser() {
         Response response = UserClient.createUser(user);
 
         this.accessToken = response.as(UserResponse.class).getAccessToken();
@@ -44,7 +44,7 @@ public class UserCreateTest extends BaseTest {
 
     @Test
     @Description("Проверить создание дубля уже существующего юзера")
-    public void createDuplicateUser(){
+    public void createDuplicateUser() {
         Response response = UserClient.createUser(user);
 
         UserResponse userResponse = response.as(UserResponse.class);
@@ -75,7 +75,7 @@ public class UserCreateTest extends BaseTest {
     }
 
     @Step("Проверить ошибку при создании дубля юзера")
-    private void assertDuplicateError(Response response){
+    private void assertDuplicateError(Response response) {
         response.then().statusCode(SC_FORBIDDEN);
 
         assertEquals("User already exists", response.as(UserResponse.class).getMessage());

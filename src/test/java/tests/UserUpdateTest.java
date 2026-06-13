@@ -21,7 +21,7 @@ public class UserUpdateTest extends BaseTest {
 
     private final UserRequest user = new UserRequest(FAKER.internet().emailAddress(), FAKER.internet().password(), FAKER.name().username());
     private String accessToken;
-    private static final String EXPECTEDTEXT = "You should be authorised";
+    private static final String EXPECTED_TEXT = "You should be authorised";
 
     @Before
     public void setUpUser(){
@@ -46,6 +46,15 @@ public class UserUpdateTest extends BaseTest {
     }
 
     @Test
+    @Description("Обновление пароля авторизованного пользователя")
+    public void updateAuthUserPassword(){
+        updatePassword();
+        Response response = UserClient.updateUser(user, accessToken);
+        assertSuccessUpdate(response);
+        accessToken = (UserClient.loginUser(user)).as(UserResponse.class).getAccessToken();
+    }
+
+    @Test
     @Description("Обновление данных Неавторизованного пользователя")
     public void updateWithoutAuthUser(){
         updateVariables();
@@ -61,10 +70,15 @@ public class UserUpdateTest extends BaseTest {
         assertEquals("User successfully removed", userResponse.getMessage());
     }
 
-    @Step("Обновление значение в переменных пользователя")
+    @Step("Обновление значение email и name у пользователя")
     private void updateVariables(){
         user.setEmail(FAKER.internet().emailAddress());
         user.setName(FAKER.name().username());
+    }
+
+    @Step("Обновление пароля")
+    private void updatePassword(){
+        user.setPassword(FAKER.internet().password());
     }
 
     @Step("Проверить успешное изменение данных авторизованного пользователя")
@@ -85,6 +99,6 @@ public class UserUpdateTest extends BaseTest {
         UserResponse userResponse = response.as(UserResponse.class);
 
         assertFalse(userResponse.getSuccess());
-        assertEquals(EXPECTEDTEXT, userResponse.getMessage());
+        assertEquals(EXPECTED_TEXT, userResponse.getMessage());
     }
 }

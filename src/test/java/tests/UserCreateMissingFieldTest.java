@@ -13,20 +13,18 @@ import org.junit.runners.Parameterized;
 
 import java.util.Locale;
 
-import static org.apache.http.HttpStatus.*;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.apache.http.HttpStatus.SC_FORBIDDEN;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 @RunWith(Parameterized.class)
-public class UserCreateMissingFieldTest  extends BaseTest {
+public class UserCreateMissingFieldTest extends BaseTest {
 
     private static final Faker FAKER = new Faker(new Locale("en"));
 
     private final UserRequest user;
-    private static final String EXPECTEDTEXT = "Email, password and name are required fields";
+    private static final String EXPECTED_TEXT = "Email, password and name are required fields";
 
-    public UserCreateMissingFieldTest(UserRequest user){
+    public UserCreateMissingFieldTest(UserRequest user) {
         this.user = user;
     }
 
@@ -40,11 +38,11 @@ public class UserCreateMissingFieldTest  extends BaseTest {
     }
 
     @Step("Проверить ошибку при регистрации юзера без 1 из полей email, password or name")
-    private void assertError(Response response, String EXPECTEDTEXT) {
+    private void assertError(Response response, String expectedMessage) {
         response.then().statusCode(SC_FORBIDDEN);
 
         UserResponse userResponse = response.as(UserResponse.class);
-        assertEquals(EXPECTEDTEXT, userResponse.getMessage());
+        assertEquals(expectedMessage, userResponse.getMessage());
     }
 
     @Test
@@ -52,6 +50,6 @@ public class UserCreateMissingFieldTest  extends BaseTest {
     public void CreateNewUserAndCheckResponse() {
         Response response = UserClient.createUser(user);
 
-        assertError(response, EXPECTEDTEXT);
+        assertError(response, EXPECTED_TEXT);
     }
 }
